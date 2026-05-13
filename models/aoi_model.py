@@ -1,15 +1,14 @@
 import numpy as np
 
 
-def compute_smooth_aoi(rates_matrix, threshold=210.0, steepness=1.0):
-    # rates_matrix: 形状为 (T_slots, M_targets) 的矩阵，代表每个时隙对每个目标的感知速率
-    # threshold: 判定为“成功更新”的速率阈值
-    # steepness: Sigmoid 函数的陡峭程度。越大越接近真实的阶跃跳变，但梯度越容易消失
+def compute_smooth_aoi(sense_data_matrix, threshold=210.0, steepness=1.0):
+    # sense_data_matrix: (T, M) 每个时隙每个目标的感知数据量 (bits)
+    # threshold: 判定为”成功更新”的数据量阈值
+    # steepness: Sigmoid 函数的陡峭程度
 
-    # 获取时隙总数和总目标数
-    T_slots, M_targets = rates_matrix.shape
+    T_slots, M_targets = sense_data_matrix.shape
 
-    exponent = -steepness * (rates_matrix - threshold)
+    exponent = -steepness * (sense_data_matrix - threshold)
     # 对指数项进行上下截断防止溢出
     exponent_safe = np.clip(exponent, -700, 700)
 

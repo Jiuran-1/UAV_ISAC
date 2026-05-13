@@ -6,7 +6,7 @@ from models.channel_model import channel_gain, dc_channel_gain
 from models.rate_model import compute_rates
 from models.aoi_model import compute_smooth_aoi
 
-def optimize_trajectory(q_init, p_s, p_c, alpha, targets,weight_aoi):
+def optimize_trajectory(q_init, p_s, p_c, alpha, targets, weight_aoi):
     """子问题 2：固定资源分配，优化轨迹 (SLSQP 非线性规划)"""
     #SLSQP的优点：处理硬约束能力极强，收敛速度快
     xy_init = q_init[:, :2].flatten()   #取X,Y坐标并拉平成长度为2T的一维向量
@@ -18,9 +18,7 @@ def optimize_trajectory(q_init, p_s, p_c, alpha, targets,weight_aoi):
         xy = xy_flat.reshape((T, 2))
         q_3d = get_3d_trajectory(xy)
 
-        #h_s = sen_channel_gain(q_3d, targets)
         h_s = channel_gain(q_3d, targets)
-        #h_dc = com_channel_gain(q_3d)
         h_dc = dc_channel_gain(q_3d)
         sense_data_matrix, comm_data = compute_rates(h_s, h_dc, p_s, p_c, alpha)
 

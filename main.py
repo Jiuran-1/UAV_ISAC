@@ -11,7 +11,7 @@ def main():
 
     # 调用交替优化算法
     print("Starting Alternating Optimization...")
-    q, alpha, eff_list, s_list, c_list, aoi_list = run_alternating_optimization(q_init, targets,500, max_iter=20)
+    q, alpha, eff_list, s_list, c_list, aoi_list = run_alternating_optimization(q_init, targets, 500, max_iter=20)
 
     # 结果可视化
     print("Optimization Finished!")

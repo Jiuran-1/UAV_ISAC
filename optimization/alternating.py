@@ -25,13 +25,8 @@ else:
 
 
 def run_alternating_optimization(q_init, targets, weight_aoi, max_iter=5):
-    """
-    交替优化，联合优化轨迹与资源分配。
-
-    当前配置:
-        资源分配: {RESOURCE_METHOD}
-        轨迹优化: {TRAJECTORY_METHOD}
-    """.format(RESOURCE_METHOD=RESOURCE_METHOD, TRAJECTORY_METHOD=TRAJECTORY_METHOD)
+    """交替优化，联合优化轨迹与资源分配"""
+    print(f"  资源分配方法: {RESOURCE_METHOD} | 轨迹优化方法: {TRAJECTORY_METHOD}")
     q = q_init.copy()
     eff_list, s_list, c_list, aoi_list = [], [], [], []
     p_s, p_c, alpha = None, None, None
@@ -43,7 +38,7 @@ def run_alternating_optimization(q_init, targets, weight_aoi, max_iter=5):
         p_s, p_c, alpha = optimize_resources(q, targets, weight_aoi)
 
         # 子问题2:轨迹优化
-        q = optimize_trajectory(q, p_s, p_c, alpha, targets,weight_aoi)
+        q = optimize_trajectory(q, p_s, p_c, alpha, targets, weight_aoi)
 
         # 记录
         h_s = channel_gain(q, targets)
