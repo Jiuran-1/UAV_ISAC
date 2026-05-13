@@ -18,19 +18,20 @@ def channel_gain(q, targets):
     # 使用 arctan2 避免除以零的错误，当 r=0 时，仰角为 90 度
     theta = np.degrees(np.arctan2(H, r))
 
-    # LoS 概率 P_LoS
-    p_los = 1 / (1 + a_env * np.exp(-b_env * (theta - a_env)))
+    pl_db = _a2g_path_loss(r, d, theta)
 
-    # 自由空间路径损耗 PL_FS (dB)
-    pl_fs = 20 * np.log10(d) + 20 * np.log10(4 * np.pi * fc / c)
-
-    # 平均路径损耗 PL_avg (dB)
-    pl_db = p_los * (pl_fs + eta_los) + (1 - p_los) * (pl_fs + eta_nlos)
-
-    # 将 dB 转换为线性的信道功率增益 h
-    h = 10 ** (-pl_db / 10)
+    # 将 dB 转换为线性的信道功率增益 h，并计入天线增益（Friis 方程）
+    h = G_t * G_r * 10 ** (-pl_db / 10)
 
     return h
+
+
+def _a2g_path_loss(r, d, theta):
+    """空地信道平均路径损耗 (dB)，channel_gain 和 dc_channel_gain 共用"""
+    p_los = 1 / (1 + a_env * np.exp(-b_env * (theta - a_env)))
+    pl_fs = 20 * np.log10(d) + 20 * np.log10(4 * np.pi * fc / c)
+    pl_db = p_los * (pl_fs + eta_los) + (1 - p_los) * (pl_fs + eta_nlos)
+    return pl_db
 
 
 def dc_channel_gain(q):
@@ -45,16 +46,9 @@ def dc_channel_gain(q):
     # 仰角 theta
     theta = np.degrees(np.arctan2(H, r))
 
-    # LoS 概率 P_LoS
-    p_los = 1 / (1 + a_env * np.exp(-b_env * (theta - a_env)))
+    pl_db = _a2g_path_loss(r, d, theta)
 
-    # 自由空间路径损耗 (dB)
-    pl_fs = 20 * np.log10(d) + 20 * np.log10(4 * np.pi * fc / c)
-
-    # 平均路径损耗 (dB)
-    pl_db = p_los * (pl_fs + eta_los) + (1 - p_los) * (pl_fs + eta_nlos)
-
-    # 转换为线性增益
-    h_dc = 10 ** (-pl_db / 10)
+    # 转换为线性增益，计入天线增益（UAV发射 + DC接收）
+    h_dc = G_t * G_c * 10 ** (-pl_db / 10)
 
     return h_dc

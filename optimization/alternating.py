@@ -1,12 +1,37 @@
 from models.channel_model import channel_gain, dc_channel_gain
 from models.rate_model import compute_rates, compute_system_throughput
 from models.aoi_model import compute_smooth_aoi
-from optimization.trajectory_opt_DE import optimize_trajectory
-from optimization.resource_opt_ML import optimize_resources
-from config import THRESHOLD_AOI
+from config import THRESHOLD_AOI, RESOURCE_METHOD, TRAJECTORY_METHOD
 
-def run_alternating_optimization(q_init, targets,weight_aoi, max_iter=5):
-    """交替优化，联合优化轨迹与资源分配"""
+# 根据配置选择资源分配方法
+if RESOURCE_METHOD == "ML":
+    from optimization.resource_opt_ML import optimize_resources
+elif RESOURCE_METHOD == "EM":
+    from optimization.resource_opt_EM import optimize_resources
+elif RESOURCE_METHOD == "Greedy":
+    from optimization.resource_opt_Greedy import optimize_resources
+else:
+    raise ValueError(f"未知的资源分配方法: {RESOURCE_METHOD}")
+
+# 根据配置选择轨迹优化方法
+if TRAJECTORY_METHOD == "DE":
+    from optimization.trajectory_opt_DE import optimize_trajectory
+elif TRAJECTORY_METHOD == "SCA":
+    from optimization.trajectory_opt_SCA import optimize_trajectory
+elif TRAJECTORY_METHOD == "SLSQP":
+    from optimization.trajectory_opt_SLSQP import optimize_trajectory
+else:
+    raise ValueError(f"未知的轨迹优化方法: {TRAJECTORY_METHOD}")
+
+
+def run_alternating_optimization(q_init, targets, weight_aoi, max_iter=5):
+    """
+    交替优化，联合优化轨迹与资源分配。
+
+    当前配置:
+        资源分配: {RESOURCE_METHOD}
+        轨迹优化: {TRAJECTORY_METHOD}
+    """.format(RESOURCE_METHOD=RESOURCE_METHOD, TRAJECTORY_METHOD=TRAJECTORY_METHOD)
     q = q_init.copy()
     eff_list, s_list, c_list, aoi_list = [], [], [], []
     p_s, p_c, alpha = None, None, None

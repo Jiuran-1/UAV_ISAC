@@ -9,11 +9,11 @@ DC_POS = [AREA/2, AREA/2]  # 将数据中心放置在区域正中心
 H = 300 # UAV高度（固定）
 
 """信道参数"""
-fc = 3.5e9
-B = 50
-sigma = 10
-c = 3e8
-mu = 0.005
+fc = 3.5e9         # 载波频率 (Hz)
+B = 50e6           # 系统带宽 (Hz)
+sigma = 10         # RCS (雷达散射截面积, m²) - 预留
+c = 3e8            # 光速 (m/s)
+mu = 0.005         # 路径损耗指数修正 - 预留
 # 天线增益
 Gt_dB = 17.0            # UAV 发射天线增益 (dB)
 Gr_dB = 17.0            # UAV 接收天线增益 (dB)
@@ -65,3 +65,9 @@ eta_los = 1.0       # LoS 链路额外衰减
 eta_nlos = 20.0     # NLoS 链路额外衰减
 
 THRESHOLD_AOI = 210.0
+
+"""优化方法选择"""
+# 资源分配方法: "ML" (机器学习) / "EM" (期望最大化) / "Greedy" (贪心)
+RESOURCE_METHOD = "ML"
+# 轨迹优化方法: "DE" (差分进化) / "SCA" (连续凸近似) / "SLSQP" (序列二次规划)
+TRAJECTORY_METHOD = "DE"

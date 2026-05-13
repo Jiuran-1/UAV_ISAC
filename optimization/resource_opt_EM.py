@@ -3,8 +3,9 @@ from config import T, M, P_max, noise
 from models.channel_model import channel_gain, dc_channel_gain
 
 
-def optimize_resources(q, targets, max_iters=50, tol=1e-4):
-    """子问题 1：固定轨迹，使用 EM 算法优化资源分配"""
+def optimize_resources(q, targets, weight_aoi=500.0, max_iters=50, tol=1e-4):
+    """子问题 1：固定轨迹，使用 EM 算法优化资源分配。
+       weight_aoi 参数保留用于接口统一，EM 方法不直接使用该参数。"""
     h_s = channel_gain(q, targets)  # 形状: (T, M)
     h_dc = dc_channel_gain(q)  # 形状: (T,)
 

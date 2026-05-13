@@ -2,8 +2,9 @@ import numpy as np
 from config import T, M, P_max, noise
 from models.channel_model import channel_gain, dc_channel_gain
 
-def optimize_resources(q, targets):
-    """子问题 1：固定轨迹，优化资源分配 (启发式 + 闭式解)"""
+def optimize_resources(q, targets, weight_aoi=500.0):
+    """子问题 1：固定轨迹，优化资源分配 (启发式 + 闭式解)。
+       weight_aoi 参数保留用于接口统一，贪心方法不直接使用该参数。"""
     h_s = channel_gain(q, targets)
     h_dc = dc_channel_gain(q)
 
