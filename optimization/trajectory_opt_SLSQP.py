@@ -1,7 +1,7 @@
 import numpy as np
 from models.uav_model import get_3d_trajectory, compute_total_energy
 from scipy.optimize import minimize
-from config import T,AREA, V_max, dt, E_max
+from config import T, AREA, V_max, dt, E_max, THRESHOLD_AOI
 from models.channel_model import channel_gain, dc_channel_gain
 from models.rate_model import compute_rates
 from models.aoi_model import compute_smooth_aoi
@@ -25,7 +25,7 @@ def optimize_trajectory(q_init, p_s, p_c, alpha, targets,weight_aoi):
         sense_data_matrix, comm_data = compute_rates(h_s, h_dc, p_s, p_c, alpha)
 
         eff_throughput = np.minimum(np.sum(sense_data_matrix), np.sum(comm_data))
-        avg_aoi = compute_smooth_aoi(sense_data_matrix, threshold=0.5)
+        avg_aoi = compute_smooth_aoi(sense_data_matrix, threshold=THRESHOLD_AOI)
 
         #构建联合目标
         return -eff_throughput + weight_aoi * avg_aoi

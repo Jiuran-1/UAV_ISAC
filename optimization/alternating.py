@@ -15,7 +15,7 @@ def run_alternating_optimization(q_init, targets,weight_aoi, max_iter=5):
         print(f"\n--- Iteration {i + 1} ---")
 
         # 子问题1:资源优化
-        p_s, p_c, alpha = optimize_resources(q, targets)
+        p_s, p_c, alpha = optimize_resources(q, targets, weight_aoi)
 
         # 子问题2:轨迹优化
         q = optimize_trajectory(q, p_s, p_c, alpha, targets,weight_aoi)

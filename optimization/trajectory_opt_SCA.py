@@ -1,6 +1,6 @@
 import cvxpy as cp
 import numpy as np
-from config import T, AREA, V_max, dt, E_max
+from config import T, AREA, V_max, dt, E_max, THRESHOLD_AOI
 from models.channel_model import channel_gain, dc_channel_gain
 from models.rate_model import compute_rates
 from models.aoi_model import compute_smooth_aoi
@@ -32,7 +32,7 @@ def optimize_trajectory(q_init, p_s, p_c, alpha, targets, weight_aoi):
 
         s_sum_base = np.sum(s_data_base)
         c_sum_base = np.sum(c_data_base)
-        aoi_base = compute_smooth_aoi(s_data_base, threshold=0.5)
+        aoi_base = compute_smooth_aoi(s_data_base, threshold=THRESHOLD_AOI)
         energy_base = compute_total_energy(xy, p_s, p_c, alpha)
 
         # 差分计算
@@ -50,7 +50,7 @@ def optimize_trajectory(q_init, p_s, p_c, alpha, targets, weight_aoi):
 
                 grad_s[t, i] = (np.sum(s_data_p) - s_sum_base) / eps
                 grad_c[t, i] = (np.sum(c_data_p) - c_sum_base) / eps
-                grad_aoi[t, i] = (compute_smooth_aoi(s_data_p, threshold=0.5) - aoi_base) / eps
+                grad_aoi[t, i] = (compute_smooth_aoi(s_data_p, threshold=THRESHOLD_AOI) - aoi_base) / eps
                 grad_energy[t, i] = (compute_total_energy(xy_plus, p_s, p_c, alpha) - energy_base) / eps
 
         return s_sum_base, grad_s, c_sum_base, grad_c, aoi_base, grad_aoi, energy_base, grad_energy
